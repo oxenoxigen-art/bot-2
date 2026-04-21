@@ -96,23 +96,10 @@ def format_global_cap(v):
     return f"<b>{v:,.0f}$</b>"
 
 
-def build_two_columns(left_list, right_list):
-    max_len = max(len(left_list), len(right_list))
-    left_list += [""] * (max_len - len(left_list))
-    right_list += [""] * (max_len - len(right_list))
-
-    col_width = 32
-
-    lines = []
-    for l, r in zip(left_list, right_list):
-        lines.append(f"{l:<{col_width}} {r:<{col_width}}")
-    return "\n".join(lines)
-
-
 def build_message(top_market, trending, global_cap, btc_index, alt_index):
     global previous_prices, previous_global_cap
 
-    # LEFT COLUMN = MARKET CAP
+    # MARKET CAP LIST
     market_lines = []
     for coin in top_market:
         symbol = coin["symbol"]
@@ -122,7 +109,7 @@ def build_message(top_market, trending, global_cap, btc_index, alt_index):
         previous_prices[symbol] = price
         market_lines.append(f"{emoji} {symbol} {format_price(price)}")
 
-    # RIGHT COLUMN = TRENDING
+    # TRENDING LIST
     trending_lines = []
     for coin in trending:
         symbol = coin["symbol"]
@@ -132,19 +119,17 @@ def build_message(top_market, trending, global_cap, btc_index, alt_index):
         previous_prices[symbol] = price
         trending_lines.append(f"{emoji} {symbol} {format_price(price)}")
 
-    # BUILD TWO COLUMNS
-    columns = build_two_columns(market_lines, trending_lines)
-
     # GLOBAL CAP
     old_cap = previous_global_cap
     emoji_cap = get_emoji(old_cap, global_cap)
     previous_global_cap = global_cap
 
-    # FINAL MESSAGE (HTML)
-    msg = ""
-    msg += "<b>Top 10 by Market Cap:</b>              <b>Top 10 Trending:</b>\n"
-    msg += f"<code>{columns}</code>\n\n"
-    msg += f"{emoji_cap} Global Market Cap: {format_global_cap(global_cap)}\n"
+    # FINAL MESSAGE
+    msg = "<b>Top 10 by Market Cap:</b>\n"
+    msg += "\n".join(market_lines)
+    msg += "\n\n<b>Top 10 Trending:</b>\n"
+    msg += "\n".join(trending_lines)
+    msg += f"\n\n{emoji_cap} Global Market Cap: {format_global_cap(global_cap)}\n"
 
     if btc_index is not None and alt_index is not None:
         msg += f"🟠 Bitcoin Season Index: <b>{btc_index}</b>\n"
